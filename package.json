@@ -1,0 +1,20 @@
+{
+  "name": "final_project_g9_cst336",
+  "version": "1.0.0",
+  "description": "final group project for cst336",
+  "license": "ISC",
+  "author": "",
+  "type": "ESM",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "mysql": "^2.18.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
