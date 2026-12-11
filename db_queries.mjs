@@ -64,25 +64,55 @@ const create_db = {
 const query_db = {
 	//for testing
 	getCount: async function () {
-		const usercount = await sql`SELECT COUNT(user_id) FROM userinfo`;
+		const usercount = await sql`
+			SELECT COUNT(user_id) FROM userinfo`;
 		return usercount[0];
 	},
 	getHashedPass: async function (name) {
-		const hash = await sql`
-		SELECT user_password FROM userinfo
-		WHERE user_name = ${name}
-		`;
-		return hash[0];
+		try {
+			const hash = await sql`
+			SELECT user_password FROM userinfo
+			WHERE user_name = ${name}
+			`;
+			return hash[0];
+		} catch (err) {
+			console.log(`Could not insert: ${err}`);
+			return false;
+		}
 	},
 	insertUser: async function (user) {
-		const rows = await sql`
+		try {
+			const rows = await sql`
 			INSERT INTO userinfo
 			${sql(user)}
-		`.values();
-		console.log(rows);
-		return rows;
+			`.values();
+			console.log(rows);
+			return rows;
+		} catch (err) {
+			console.log(`Could not insert: ${err}`);
+			return false;
+		}
 	},
-	getUser: async function (user_id) {},
-	insertTask: async function () {},
+	getUser: async function (user_id) {
+		const rows = await sql`
+			SELECT * FROM userinfo
+			WHERE user_id = ${user_id}
+			`;
+		return rows[0];
+	},
+	insertTask: async function (task_info) {
+		try {
+			const rows = await sql`
+			INSERT INTO userTasks
+			${sql(task_info)}
+			`;
+			return rows;
+		} catch (err) {
+			console.log(`Could not insert: ${err}`);
+			return false;
+		}
+	},
+
+	insertCategory: async function (category_info) {},
 };
 export { sql, create_db, query_db };

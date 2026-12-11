@@ -4,18 +4,6 @@ import { sql, create_db, query_db } from './db_queries.mjs';
 import session from 'express-session';
 import bcrypt from 'bcrypt';
 
-// const sql = postgres({
-// 	host: 'local',
-// 	user: 'postgres',
-// 	password: 'root',
-// 	port: 3306,
-// 	database: 'plannerDb',
-// });
-
-// sql.connect(function (error) {
-// 	if (error) throw error;
-// 	console.log("connected");
-// });
 
 const app = express();
 app.use(express.urlencoded({ extended: true }));
@@ -93,9 +81,25 @@ app.get('/api/iuser', async (req, res) => {
 	console.log(JSON.stringify(userInsert.count));
 	res.send(count);
 });
-app.get('/api/itask', (req, res) => {});
+app.get('/api/itask', async (req, res) => {
+	//might have to get the id from a session
+	const task = {
+		task_name: '',
+		task_desc: '',
+		task_level: '',
+		catId: '',
+		id_user: '',
+	};
+	const taskInsert = await query_db.insertTask(task);
+});
 
-app.get('/api/icat', (req, res) => {});
+app.get('/api/icat', async (req, res) => {
+	const category = {
+		cat_name: '',
+		cat_user: '',
+	};
+	const catInsert = await query_db.insertCategory(category);
+});
 
 app.listen(3000, () => {
 	console.log('server started');
