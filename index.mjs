@@ -59,6 +59,10 @@ app.get('/api/iuser', async (req, res) => {
 	const count = await query_db.getCount();
 	console.log(count.count);
 	let name = 'name' + count.count;
+	const userTest = {
+		user_password: 'password',
+		user_name: 'name0',
+	};
 	const user = {
 		user_password: req.body.password,
 		user_name: req.body.user_name,
@@ -73,6 +77,13 @@ app.get('/api/iuser', async (req, res) => {
 //Task insertion
 app.get('/api/itask', async (req, res) => {
 	//might have to get the id from a session
+	const taskTest = {
+		task_name: 'name',
+		task_date: '2000-01-01',
+		task_desc: 'this is a task',
+		//insert the username youd like to update
+		user_name: 'name0',
+	};
 	const task = {
 		task_name: req.body.task_name,
 		task_date: req.body.task_date,
@@ -84,6 +95,10 @@ app.get('/api/itask', async (req, res) => {
 
 //Category insertion
 app.get('/api/icat', async (req, res) => {
+	const categoryTest = {
+		cat_name: 'name',
+		user_name: 'name0',
+	};
 	const category = {
 		cat_name: req.body.cat_name,
 		user_name: req.body.user_name,
@@ -92,12 +107,21 @@ app.get('/api/icat', async (req, res) => {
 });
 
 app.post('/api/dtask', async (req, res) => {
+	//insert id for test deletions
+	const deleteTest = '';
 	const deletetask = await query_db.deleteTask(req.body.task_id);
 	console.log(deletetask);
 	res.render('index');
 });
 
 app.post('/api/utask', async (req, res) => {
+	const taskTest = {
+		task_name: 'name',
+		task_date: '2000-01-01',
+		task_desc: 'this is a task',
+		//insert the username youd like to update
+		user_name: 'name0',
+	};
 	const task = {
 		task_name: req.body.task_name,
 		task_date: req.body.task_date,
