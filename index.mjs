@@ -44,13 +44,6 @@ app.post('/login', async (req, res) => {
 });
 
 app.get('/api/createdb', async (req, res) => {
-	//for testing
-	// const dropCategories = await sql`${create_db.dropCategories}`;
-	// const dropTasks = await sql`${create_db.dropTasks}`;
-	// const dropUsers = await sql`${create_db.dropUsers}`;
-	// console.log(dropCategories.command);
-	// console.log(dropTasks.command);
-	// console.log(dropUsers.command);
 	const userTable = await sql`${create_db.createUser}`;
 	const taskTable = await sql`${create_db.createTasks}`;
 	const catTable = await sql`${create_db.createCategories}`;
@@ -67,8 +60,8 @@ app.get('/api/iuser', async (req, res) => {
 	console.log(count.count);
 	let name = 'name' + count.count;
 	const user = {
-		user_password: 'password',
-		user_name: name,
+		user_password: req.body.password,
+		user_name: req.body.user_name,
 	};
 	user.user_password = await bcrypt.hash(user.user_password, saltRounds);
 	console.log(user.user_password);
@@ -80,11 +73,10 @@ app.get('/api/iuser', async (req, res) => {
 //Task insertion
 app.get('/api/itask', async (req, res) => {
 	//might have to get the id from a session
-
 	const task = {
-		task_name: req.body.task_nam,
+		task_name: req.body.task_name,
+		task_date: req.body.task_date,
 		task_desc: req.body.task_desc,
-		task_level: req.body.task,
 		user_name: req.body.user_name,
 	};
 	const taskInsert = await query_db.insertTask(task);
@@ -93,10 +85,28 @@ app.get('/api/itask', async (req, res) => {
 //Category insertion
 app.get('/api/icat', async (req, res) => {
 	const category = {
-		cat_name: '',
-		cat_user: '',
+		cat_name: req.body.cat_name,
+		user_name: req.body.user_name,
 	};
 	const catInsert = await query_db.insertCategory(category);
+});
+
+app.post('/api/dtask', async (req, res) => {
+	const deletetask = await query_db.deleteTask(req.body.task_id);
+	console.log(deletetask);
+	res.render('index');
+});
+
+app.post('/api/utask', async (req, res) => {
+	const task = {
+		task_name: req.body.task_name,
+		task_date: req.body.task_date,
+		task_desc: req.body.task_desc,
+		user_name: req.body.user_name,
+	};
+	const updateTask = await query_db.updateTask(task);
+	console.log(updateTask.command);
+	res.render('index');
 });
 
 app.listen(3000, () => {

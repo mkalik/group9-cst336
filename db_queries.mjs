@@ -35,11 +35,14 @@ const create_db = {
 		user_session varchar(60)
 	)
 	`,
+	//Pass 0 for incomplete, 1 for completed
 	createTasks: sql`
 	CREATE TABLE IF NOT EXISTS userTasks(
 		task_id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
 		task_name VARCHAR(60) NOT NULL,
+		task_date DATE,
 		task_desc VARCHAR(100),
+		task_status INTEGER(1),
 		user_name VARCHAR(60)
 		CONSTRAINT fk_user_name
 		FOREIGN KEY (user_name)
@@ -51,8 +54,8 @@ const create_db = {
 	CREATE TABLE IF NOT EXISTS userCategories (
 		cat_id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
 		cat_name VARCHAR(60),
-		cat_user VARCHAR(60)
-		CONSTRAINT fk_cat_user FOREIGN KEY (cat_user)
+		user_name VARCHAR(60)
+		CONSTRAINT fk_cat_user FOREIGN KEY (user_name)
 		REFERENCES userInfo(user_name)
 		ON DELETE CASCADE
 	)
@@ -110,7 +113,47 @@ const query_db = {
 			return false;
 		}
 	},
+	getAllTasks: async function (task_id) {
+		const rows = await sql`
+			SELECT userTasks.task_name,
+			userTasks.task_status,
+			userTasks.task_id,
+			userTasks.task_date,
+			userCategories.cat_name
+			FROM userTasks
+			JOIN userCategories
+			ON userTasks.user_name = userCategories.user_name
+		`;
+		return rows;
+	},
+	updateTask: async function (task_info) {
+		const rows = sql`
+			UPDATE userTasks
+			SET task_name = ${task_info.task_name},
+			task_desc = ${task_info.task_desc},
+			task_status = ${task_info.task_status},
+			WHERE task_id = ${task_info.task_id}
+		`;
+		console.log(rows.count);
+		return rows.command;
+	},
 
-	insertCategory: async function (category_info) {},
+	deleteTask: async function (task_info) {
+		const rows = await sql`
+			DELETE FROM userTasks
+			WHERE task_id = ${task_info.task_id}
+		`;
+		console.log(rows.command);
+		return rows.command;
+	},
+
+	insertCategory: async function (category_info) {
+		const rows = await sql`
+			INSERT INTO userCategories
+			${sql(category_info)}
+			`;
+		console.log(rows.count);
+		return rows.command;
+	},
 };
 export { sql, create_db, query_db };
