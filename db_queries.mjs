@@ -50,6 +50,7 @@ const create_db = {
 		ON DELETE CASCADE
 	)
 	`,
+
 	createCategories: sql`
 	CREATE TABLE IF NOT EXISTS userCategories (
 		cat_id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
@@ -66,7 +67,7 @@ const query_db = {
 	//for testing
 	getCount: async function () {
 		const usercount = await sql`
-			SELECT COUNT(user_id) FROM userinfo`;
+		SELECT COUNT(user_id) FROM userinfo`;
 		return usercount[0];
 	},
 	getHashedPass: async function (name) {
