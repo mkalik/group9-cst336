@@ -1,11 +1,129 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
 	<meta charset="UTF-8">
-	<title></title>
-</head>
-<body>
-	<h1>basic index</h1>
+	<title>Welcome</title>
 
+	<!-- Bootstrap Icons -->
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+
+	<link rel="stylesheet" href="css/styles.css">
+	<title>Study Track</title>
+</head>
+
+<body>
+    <div class="headerBar">
+		<h1>Study Track</h1>
+
+		<h2>Dashboard</h2>
+		
+		<h2>Assignments</h2>
+
+		<h3 class="profile">Profile Dropdown</h3>
+	</div>
+
+	<div>Filler text</div>
+
+	<div class="dashboard">
+		<div class="assignmentTracker">
+			<div class="pending">
+				Pending assignments
+			</div>
+
+			<div class="dueSoon">
+				Due soon
+			</div>
+
+			<div class="completed">
+				Completed assignments
+			</div>
+		</div>
+
+		<div class="assignmentsHeader">
+			Upcoming assignments
+
+			<button id="newAssignment">+ Add Assignments</button>
+		</div>
+		<div class="assignmentList">
+			<div class="columnNames">
+				<div>completed check mark</div>
+				<div>Assignments</div>
+				<div>Due Date</div>
+				<div>Priority</div>
+				<div>Edit</div>
+			</div>
+			<!-- this is one example row for the list. will have a function generate multiple using the database-->
+			<div class="assignmentRow">
+
+				<input type="checkbox" id="assignmentId" name="completed" value="completed">
+
+				<div class="assignmentName">
+					<h4>Assinment Name</h4>
+					<h5>Assinment Description</h5>
+				</div>
+
+				<div class="assignmentDate">
+					Date Icon
+					Due Date
+				</div>
+
+				<div class="assignmentPriority">
+					Flag Icon
+					Priority Level
+				</div>
+
+				<div class="editButton">
+					<button id="editAssignment">Edit Icon</button>
+				</div>
+
+			</div>
+			
+			<div class="assignmentRow">
+
+				<input type="checkbox" id="assignmentId" name="completed" value="completed">
+
+				<div class="assignmentName">
+					<h4>Assinment Name</h4>
+					<h5>Assinment Description</h5>
+				</div>
+
+				<div class="assignmentDate">
+					Date Icon
+					Due Date
+				</div>
+
+				<div class="assignmentPriority">
+					Flag Icon
+					Priority Level
+				</div>
+
+				<div class="editButton">
+					<button id="editAssignment">Edit Icon</button>
+				</div>
+
+			</div>
+		</div>
+		
+	</div>
+
+	<!-- Nav to the Add Assignment page -->
+	<a href="/assignment/new">+ Add Assignment</a>
+
+	<!-- temp assignment for testing edit and completion (ckbox) funcitonality -->
+	<p>
+		<input type="checkbox" class="taskCheckbox" value="1" aria-label="Mark Chapter Reading as complete">
+
+		Chapter Reading
+		<a href="/assignment/edit?task_id=1" aria-label="Edit Chapter Reading">
+			<i class="bi bi-pencil"></i>
+		</a>
+	</p>
+
+
+
+
+	<script src="/js/scripts.js"></script>
 </body>
+
 </html>
