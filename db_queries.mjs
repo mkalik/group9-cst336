@@ -71,9 +71,10 @@ const query_db = {
 			SELECT user_password FROM userinfo
 			WHERE user_name = ${name}
 			`;
+			console.log(hash);
 			return hash[0];
 		} catch (err) {
-			console.log(`Could not insert: ${err}`);
+			console.log(`no hash: ${err}`);
 			return false;
 		}
 	},

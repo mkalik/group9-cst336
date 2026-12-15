@@ -27,8 +27,9 @@ async function compareToHash(name, input) {
 		return false;
 	}
 	const hash = await query_db.getHashedPass(name);
-	console.log(hash[0].user_password);
-	console.log(JSON.stringify(hash));
+	console.log('in Compare');
+	console.log(hash.user_password);
+	console.log(JSON.stringify(hash[0]));
 	if (hash.length < 1) {
 		console.log('nothing found/invalid username');
 		return false;
@@ -38,6 +39,8 @@ async function compareToHash(name, input) {
 
 //Routes
 app.get('/', async (req, res) => {
+	console.log('in / get');
+	console.log(req.session.user_name);
 	if (valid) {
 		const tasks = await query_db.getAllTasks(req.session.user_name);
 		res.render('index');
@@ -85,35 +88,37 @@ app.get('/login', (req, res) => {
 });
 //login function
 app.post('/login', async (req, res) => {
-	let body = req.body;
+	let body = await req.body;
 	console.log(body);
-	console.log(`user: ${req.body.user_name} | pass: ${req.body.password}`);
-	const user = {
-		user_name: req.body.user_name,
-		user_password: req.body.password,
-	};
-
+	console.log(
+		`user: ${req.body.user_name} | pass: ${req.body.user_password}`,
+	);
 	const valid_user = await query_db.getUser(req.body.user_name);
 	console.log(valid_user);
-	if (valid_user.length == 0) {
-		user.user_password = await bcrypt.hash(req.body.password, saltRounds);
-		const insertUser = await query_db.insertUser(user);
+	console.log(valid_user.count);
+	if (valid_user.count < 1) {
+		body.user_password = await bcrypt.hash(
+			req.body.user_password,
+			saltRounds,
+		);
+		const insertUser = await query_db.insertUser(body);
+	} else {
+		valid = await compareToHash(req.body.user_name, req.body.user_password);
+		console.log(valid);
 	}
-	valid = await compareToHash(req.body.username, req.body.password);
-	console.log(valid);
 	if (valid) {
 		res.session.user_name = req.body.username;
 	}
-	res.render('index');
+	res.redirect('/');
 });
 
 app.get('/api/createdb', async (req, res) => {
-	const dropcatTable = await sql`${create_db.dropCategories}`;
-	const droptaskTable = await sql`${create_db.dropTasks}`;
-	const dropuserTable = await sql`${create_db.dropUsert}`;
-	console.log(dropuserTable.command);
-	console.log(dropcatTable.command);
-	console.log(droptaskTable.command);
+	// const dropcatTable = await sql`${create_db.dropCategories}`;
+	// const droptaskTable = await sql`${create_db.dropTasks}`;
+	// const dropuserTable = await sql`${create_db.dropUser}`;
+	// console.log(dropuserTable.command);
+	// console.log(dropcatTable.command);
+	// console.log(droptaskTable.command);
 
 	const userTable = await sql`${create_db.createUser}`;
 	const taskTable = await sql`${create_db.createTasks}`;
