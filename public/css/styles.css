@@ -16,14 +16,14 @@
 .headerBar h2 {
 	background-color: rgb(78, 78, 255);
 	border-radius: 5px;
-	justify-self: center; 
+	justify-self: center;
 	padding: 20px;
 }
 
 .profile {
 	background-color: rgb(78, 78, 255);
 	text-align: right;
-	justify-self: center; 
+	justify-self: center;
 	border-radius: 5px;
 	padding: 10px;
 }

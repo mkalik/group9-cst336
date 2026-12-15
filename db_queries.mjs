@@ -26,13 +26,12 @@ const create_db = {
 		DROP TABLE IF EXISTS ${sql('userinfo')}
 		`,
 
+	// user_session varchar(60)
 	createUser: sql`
 	CREATE TABLE IF NOT EXISTS userinfo(
 		user_id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
-		user_name varchar(60),
-		CONSTRAINT unique_name UNIQUE (user_name),
-		user_password TEXT NOT NULL,
-		user_session varchar(60)
+		user_name VARCHAR(60) UNIQUE,
+		user_password TEXT NOT NULL
 	)
 	`,
 	//Pass 0 for incomplete, 1 for completed
@@ -44,10 +43,7 @@ const create_db = {
 		task_desc VARCHAR(100),
 		task_course VARCHAR(60),
 		task_priority VARCHAR(60),
-		user_name VARCHAR(60)
-		CONSTRAINT fk_user_name
-		FOREIGN KEY (user_name)
-		REFERENCES userInfo(user_name)
+		user_name VARCHAR(60) REFERENCES userInfo (user_name)
 		ON DELETE CASCADE
 	)
 	`,
@@ -56,9 +52,7 @@ const create_db = {
 	CREATE TABLE IF NOT EXISTS userCategories (
 		cat_id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
 		cat_name VARCHAR(60),
-		user_name VARCHAR(60)
-		CONSTRAINT fk_cat_user FOREIGN KEY (user_name)
-		REFERENCES userInfo(user_name)
+		user_name VARCHAR(60) REFERENCES userInfo (user_name)
 		ON DELETE CASCADE
 	)
 	`,
@@ -68,8 +62,8 @@ const query_db = {
 	//for testing
 	getCount: async function () {
 		const usercount = await sql`
-		SELECT COUNT(user_id) FROM userinfo`;
-		return usercount[0];
+		SELECT COUNT(user_id) FROM userinfo`.count;
+		return usercount;
 	},
 	getHashedPass: async function (name) {
 		try {
@@ -85,6 +79,7 @@ const query_db = {
 	},
 	insertUser: async function (user) {
 		try {
+			console.log(user);
 			const rows = await sql`
 			INSERT INTO userinfo
 			${sql(user)}
@@ -96,12 +91,12 @@ const query_db = {
 			return false;
 		}
 	},
-	getUser: async function (user_id) {
+	getUser: async function (user_name) {
 		const rows = await sql`
 			SELECT * FROM userinfo
-			WHERE user_id = ${user_id}
+			WHERE user_name = ${user_name}
 			`;
-		return rows[0];
+		return rows;
 	},
 	insertTask: async function (task_info) {
 		try {
@@ -115,16 +110,15 @@ const query_db = {
 			return false;
 		}
 	},
-	getAllTasks: async function (task_id) {
+	getAllTasks: async function (task_id, user_name) {
 		const rows = await sql`
 			SELECT userTasks.task_name,
-			userTasks.task_status,
+			userTasks.task_priority,
 			userTasks.task_id,
 			userTasks.task_date,
-			userCategories.cat_name
+			userTasks.task_course
 			FROM userTasks
-			JOIN userCategories
-			ON userTasks.user_name = userCategories.user_name
+			WHERE userTasks.user_name = ${user_name}
 		`;
 		return rows;
 	},
