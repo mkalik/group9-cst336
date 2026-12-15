@@ -11,6 +11,14 @@ const saltRounds = 10;
 app.set('view engine', 'ejs');
 app.set('trust proxy', 1);
 app.use(express.static('public'));
+app.use(
+	session({
+		secret: 'plannerDb',
+		resave: false,
+		saveUninitialized: false,
+	}),
+);
+var valid = false;
 
 //Pulls hash from db based on user name and compares to inputted password
 async function compareToHash(name, input) {
@@ -19,17 +27,26 @@ async function compareToHash(name, input) {
 		return false;
 	}
 	const hash = await query_db.getHashedPass(name);
-	console.log(JSON.stringify(hash));
+	console.log('in Compare');
+	console.log(hash.user_password);
+	console.log(JSON.stringify(hash[0]));
 	if (hash.length < 1) {
 		console.log('nothing found/invalid username');
 		return false;
 	}
-	return await bcrypt.compare(input, hash[0].user_password);
+	return await bcrypt.compare(input, hash.user_password);
 }
 
 //Routes
-app.get('/', (req, res) => {
-	res.render('index');
+app.get('/', async (req, res) => {
+	console.log('in / get');
+	console.log(req.session.user_name);
+	if (valid) {
+		const tasks = await query_db.getAllTasks(req.session.user_name);
+		res.render('index');
+	} else {
+		res.render('login');
+	}
 });
 
 // Displays the Add Assignment page
@@ -71,15 +88,38 @@ app.get('/login', (req, res) => {
 });
 //login function
 app.post('/login', async (req, res) => {
-	let body = req.body;
+	let body = await req.body;
 	console.log(body);
-	console.log(`user: ${req.body.username} | pass: ${req.body.password}`);
-	const valid = await compareToHash(req.body.username, req.body.password);
-	console.log(valid);
-	res.render('login');
+	console.log(
+		`user: ${req.body.user_name} | pass: ${req.body.user_password}`,
+	);
+	const valid_user = await query_db.getUser(req.body.user_name);
+	console.log(valid_user);
+	console.log(valid_user.count);
+	if (valid_user.count < 1) {
+		body.user_password = await bcrypt.hash(
+			req.body.user_password,
+			saltRounds,
+		);
+		const insertUser = await query_db.insertUser(body);
+	} else {
+		valid = await compareToHash(req.body.user_name, req.body.user_password);
+		console.log(valid);
+	}
+	if (valid) {
+		res.session.user_name = req.body.username;
+	}
+	res.redirect('/');
 });
 
 app.get('/api/createdb', async (req, res) => {
+	// const dropcatTable = await sql`${create_db.dropCategories}`;
+	// const droptaskTable = await sql`${create_db.dropTasks}`;
+	// const dropuserTable = await sql`${create_db.dropUser}`;
+	// console.log(dropuserTable.command);
+	// console.log(dropcatTable.command);
+	// console.log(droptaskTable.command);
+
 	const userTable = await sql`${create_db.createUser}`;
 	const taskTable = await sql`${create_db.createTasks}`;
 	const catTable = await sql`${create_db.createCategories}`;
@@ -120,13 +160,15 @@ app.get('/api/itask', async (req, res) => {
 		user_name: 'name0',
 	};
 
+	//user_name = req.session.user_name
+
 	const task = {
 		task_name: req.body.task_name,
 		task_date: req.body.task_date,
 		task_desc: req.body.task_desc,
 		task_course: req.body.task_course,
 		task_priority: req.bodyd.task_priority,
-		user_name: req.body.user_name,
+		// user_name: req.body.user_name,
 	};
 	const taskInsert = await query_db.insertTask(task);
 });
@@ -152,6 +194,8 @@ app.post('/api/dtask', async (req, res) => {
 	res.render('index');
 });
 
+//TODO: need to add user name session key in order to get the proper course deletions
+
 app.post('/api/utask', async (req, res) => {
 	const taskTest = {
 		task_name: 'name',
@@ -160,11 +204,12 @@ app.post('/api/utask', async (req, res) => {
 		//insert the username youd like to update
 		user_name: 'name0',
 	};
+	//user_name = req.session.user_name
 	const task = {
 		task_name: req.body.task_name,
 		task_date: req.body.task_date,
 		task_desc: req.body.task_desc,
-		user_name: req.body.user_name,
+		// user_name: req.body.user_name,
 	};
 	const updateTask = await query_db.updateTask(task);
 	console.log(updateTask.command);
