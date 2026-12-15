@@ -1,6 +1,110 @@
 
 :root{
-	background: white;
+	background: rgb(220, 245, 255);
 	color: black;
 }
 
+.headerBar {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	align-items: center;
+	padding: 20px;
+	background-color: rgb(0, 0, 76);
+	color: white;
+}
+
+.headerBar h2 {
+	background-color: rgb(78, 78, 255);
+	border-radius: 5px;
+	justify-self: center; 
+	padding: 20px;
+}
+
+.profile {
+	background-color: rgb(78, 78, 255);
+	text-align: right;
+	justify-self: center; 
+	border-radius: 5px;
+	padding: 10px;
+}
+
+.dashboard {
+	max-width: 900px;
+	margin: 0 auto;
+	background-color: rgb(173, 206, 219);
+	border-radius: 5px;
+	padding: 25px;
+}
+
+.assignmentTracker {
+	display: flex;
+	gap: 16px;
+}
+
+.assignmentTracker > div {
+	margin: 25px;
+	flex: 1;
+	border-radius: 5px;
+	height: 150px;
+	text-align: center;
+}
+
+.pending {
+	background-color: lightblue;
+}
+
+.dueSoon {
+	background-color: lightgoldenrodyellow;
+}
+
+.completed {
+	background-color: lightgreen;
+}
+
+.assignmentsHeader {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 5px;
+}
+
+.columnNames {
+	background-color: lightblue;
+	border-radius: 5px;
+}
+.assignmentRow {
+	background-color: rgb(218, 244, 253);
+	border-radius: 5px;
+}
+.assignmentList {
+	background-color: rgb(218, 244, 253);
+	border-radius: 5px;
+	padding: 2px;
+}
+
+#newAssignment {
+	background-color: rgb(78, 78, 255);
+	border-radius: 5px;
+	color: white;
+}
+
+.columnNames,
+.assignmentRow {
+	display: grid;
+	grid-template-columns: 50px 1fr 180px 150px 80px;
+	align-items: center;
+}
+
+.assignmentName h4,
+.assignmentName h5 {
+	margin: 0px;
+}
+
+.assignmentName h5 {
+	margin-top: 2px;
+}
+
+#assignmentId {
+	width: 25px;
+	height: 25px;
+}
