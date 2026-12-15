@@ -26,10 +26,44 @@ async function compareToHash(name, input) {
 	}
 	return await bcrypt.compare(input, hash[0].user_password);
 }
-//
+
+//Routes
 app.get('/', (req, res) => {
 	res.render('index');
 });
+
+// Displays the Add Assignment page
+app.get('/assignment/new', (req, res) => {
+	res.render('addAssn');
+});
+
+// Receives the new assignment form data
+app.post('/assignment/new', (req, res) => {
+	console.log(req.body);
+	res.redirect('/assignment/new');
+});
+
+
+
+
+// Displays the Edit Assignment page
+app.get('/assignment/edit', (req, res) => {
+	let taskId = req.query.task_id;
+	console.log(taskId);
+	res.render('editAssn');
+});
+
+
+// Receives the updated assignment form data
+app.post('/assignment/edit', (req, res) => {
+	console.log(req.body);
+	res.redirect('/assignment/new');
+});
+
+
+
+
+
 app.get('/login', (req, res) => {
 	res.render('login');
 });
