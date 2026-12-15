@@ -38,13 +38,20 @@ app.get('/assignment/new', (req, res) => {
 });
 
 // Receives the new assignment form data
-app.post('/assignment/new', (req, res) => {
+// Needs to add session username
+app.post('/assignment/new', async (req, res) => {
 	console.log(req.body);
+	// const task = {
+	// 	task_name: req.body.task_name,
+	// 	task_date: req.body.task_date,
+	// 	task_desc: req.body.task_desc,
+	// 	task_course: req.body.task_course,
+	// 	task_priority: req.body.task_priority,
+	// 	// user_name: req.session.user_name
+	// };
+	// const taskInsert = await query_db.insertTask(task);
 	res.redirect('/assignment/new');
 });
-
-
-
 
 // Displays the Edit Assignment page
 app.get('/assignment/edit', (req, res) => {
@@ -53,16 +60,11 @@ app.get('/assignment/edit', (req, res) => {
 	res.render('editAssn');
 });
 
-
 // Receives the updated assignment form data
 app.post('/assignment/edit', (req, res) => {
 	console.log(req.body);
 	res.redirect('/assignment/new');
 });
-
-
-
-
 
 app.get('/login', (req, res) => {
 	res.render('login');
@@ -115,13 +117,15 @@ app.get('/api/itask', async (req, res) => {
 		task_name: 'name',
 		task_date: '2000-01-01',
 		task_desc: 'this is a task',
-		//insert the username youd like to update
 		user_name: 'name0',
 	};
+
 	const task = {
 		task_name: req.body.task_name,
 		task_date: req.body.task_date,
 		task_desc: req.body.task_desc,
+		task_course: req.body.task_course,
+		task_priority: req.bodyd.task_priority,
 		user_name: req.body.user_name,
 	};
 	const taskInsert = await query_db.insertTask(task);

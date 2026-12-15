@@ -42,7 +42,8 @@ const create_db = {
 		task_name VARCHAR(60) NOT NULL,
 		task_date DATE,
 		task_desc VARCHAR(100),
-		task_status INTEGER(1),
+		task_course VARCHAR(60),
+		task_priority VARCHAR(60),
 		user_name VARCHAR(60)
 		CONSTRAINT fk_user_name
 		FOREIGN KEY (user_name)
