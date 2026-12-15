@@ -42,7 +42,8 @@ const create_db = {
 		task_name VARCHAR(60) NOT NULL,
 		task_date DATE,
 		task_desc VARCHAR(100),
-		task_status INTEGER(1),
+		task_course VARCHAR(60),
+		task_priority VARCHAR(60),
 		user_name VARCHAR(60)
 		CONSTRAINT fk_user_name
 		FOREIGN KEY (user_name)
@@ -50,6 +51,7 @@ const create_db = {
 		ON DELETE CASCADE
 	)
 	`,
+
 	createCategories: sql`
 	CREATE TABLE IF NOT EXISTS userCategories (
 		cat_id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
@@ -66,7 +68,7 @@ const query_db = {
 	//for testing
 	getCount: async function () {
 		const usercount = await sql`
-			SELECT COUNT(user_id) FROM userinfo`;
+		SELECT COUNT(user_id) FROM userinfo`;
 		return usercount[0];
 	},
 	getHashedPass: async function (name) {
