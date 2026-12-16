@@ -7,12 +7,16 @@
 	<body>
 		<form method="POST" action="/login">
 			<!-- <fieldset> -->
-			username<br />
-			<input type="text" name="user_name" required />
-			password<br />
-			<input type="text" name="user_password" required />
-			<button>Submit</button>
+			username
+			<input type="text" name="userName" required /><br>
+			password
+			<input type="text" name="userPassword" required /><br>
+			<button>Login</button>
 			<!-- </fieldset> -->
 		</form>
+
+		<% if (typeof message != "undefined"){ %>
+  		    <h3><%=message%></h3>
+    	<% } %>
 	</body>
 </html>
