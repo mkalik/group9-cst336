@@ -37,14 +37,13 @@ function isAuthenticated(req, res, next){
 }
 
 //routes
+//any time index needs to be rendered, render using this 
 app.get('/', isAuthenticated, async(req, res) => {
-    //need to update to show up to 4 instead of forcing 4
     let sql =   `SELECT *
 			    FROM userTasks
                 WHERE user_name=?
 			    ORDER BY task_date ASC
-			    LIMIT 4
-		        `;
+			    LIMIT 4`;
     const [rows] = await pool.query(sql,[req.session.currentUser]);
     res.render('index', {"taskList":rows});
 });
@@ -56,6 +55,58 @@ app.get('/login', (req, res) => {
 app.get('/logout', isAuthenticated, (req, res) => {
     req.session.destroy();
 	res.redirect('/login');
+});
+
+app.get('/assignment/new', isAuthenticated, (req, res) => {
+	res.render('addAssn');
+});
+
+app.get('/assignment/edit', isAuthenticated, async (req, res) => {
+    let taskId = req.query.taskId;
+    let sql =   `SELECT *
+                FROM userTasks
+                WHERE task_id=?`;
+    const [rows] = await pool.query(sql, [taskId]);
+	res.render('editAssn', {"taskInfo":rows});
+});
+
+app.post('/assignment/new', async (req, res) => {
+	let username = req.session.currentUser;
+    let task_name = req.body.task_name;
+    let task_date = req.body.task_date;
+    let task_desc = req.body.task_desc;
+    let task_course = req.body.task_course;
+    let task_priority = req.body.task_priority;
+    let sql =   `INSERT INTO userTasks
+                (task_name, task_date, task_desc,
+                task_course, task_priority, user_name)
+                VALUES (?, ?, ?, ?, ?, ?)`;
+    let params = [task_name,task_date,task_desc,task_course,task_priority,username];
+    const [rows] = await pool.query(sql, params);
+    
+    res.redirect('/');
+});
+
+app.post('/assignment/edit', async (req, res) => {
+    let task_Id = req.body.task_id;
+    let task_name = req.body.task_name;
+    let task_date = req.body.task_date;
+    let task_desc = req.body.task_desc;
+    let task_course = req.body.task_course;
+    let task_priority = req.body.task_priority;
+    let task_status = [].concat(req.body.completed).pop();
+    let sql =   `UPDATE userTasks
+                SET task_name = ?,
+                task_date = ?,
+                task_desc = ?,
+                task_course = ?,
+                task_priority = ?,
+                task_status = ?
+                WHERE task_id = ?`;//add in protection so on owner user can edit task
+    let params = [task_name,task_date,task_desc,task_course,task_priority,task_status,task_Id];
+    const [rows] = await pool.query(sql, params);
+    
+    res.redirect('/');
 });
 
 app.post('/login', async(req, res) => {
@@ -77,45 +128,11 @@ app.post('/login', async(req, res) => {
 
     if(match){
         req.session.currentUser = username;
-        //need to update to show up to 4 instead of forcing 4
-        let sql =   `SELECT *
-			    FROM userTasks
-                WHERE user_name=?
-			    ORDER BY task_date ASC
-			    LIMIT 4
-		        `;
-        const [rows] = await pool.query(sql,[req.session.currentUser]);
-        res.render('index', {"taskList":rows});
+        res.redirect('/');
     } else {
         res.render('login', {"message": "Inccorect Username or Password!"});
     }
 });
-/*
-app.post('/login', async (req, res) => {
-	let body = await req.body;
-	console.log(body);
-	console.log(
-		`user: ${req.body.user_name} | pass: ${req.body.user_password}`,
-	);
-	const valid_user = await query_db.getUser(req.body.user_name);
-	console.log(valid_user);
-	console.log(valid_user.count);
-	if (valid_user.count < 1) {
-		body.user_password = await bcrypt.hash(
-			req.body.user_password,
-			saltRounds,
-		);
-		const insertUser = await query_db.insertUser(body);
-	} else {
-		valid = await compareToHash(req.body.user_name, req.body.user_password);
-		console.log(valid);
-	}
-	if (valid) {
-		res.session.user_name = req.body.username;
-	}
-	res.redirect('/');
-});
-*/
 
 app.get("/dbTest", async(req, res) => {
    try {

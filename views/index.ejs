@@ -73,21 +73,19 @@
 
                     <div class="assignmentPriority">
                         Flag Icon
-                        <%= i.priority %>
+                        <%= i.task_priority %>
                     </div>
 
-                    <div class="editButton">
+                    <form method="GET" action ="/assignment/edit" class="editButton">
+						<input type="hidden" name="taskId" value="<%= i.task_id %>">
                         <button id="editAssignment">Edit Icon</button>
-                    </div>
+					</form>
 
                 </div>
             <% } %>
 		</div>
 		
 	</div>
-
-	<!-- Nav to the Add Assignment page -->
-	<a href="/assignment/new">+ Add Assignment</a>
 
 	<!-- temp assignment for testing edit and completion (ckbox) funcitonality -->
 	<p>
