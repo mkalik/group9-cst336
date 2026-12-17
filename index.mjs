@@ -65,9 +65,37 @@ app.get('/assignment/edit', isAuthenticated, async (req, res) => {
     let taskId = req.query.taskId;
     let sql =   `SELECT *
                 FROM userTasks
-                WHERE task_id=?`;
-    const [rows] = await pool.query(sql, [taskId]);
+                WHERE task_id=? AND user_id=?`;
+    const [rows] = await pool.query(sql, [taskId, req.session.currentUser]);
 	res.render('editAssn', {"taskInfo":rows});
+});
+
+app.post('/createAccount', async (req, res) => {
+    let username = req.body.userName;
+    let password = req.body.userPassword;
+    let confirmPassword = req.body.confirmPassword;
+
+    if(password != confirmPassword){
+        res.render('login', {"message": "Passwords did not match!"});
+    }else{
+        let passHash = await bcrypt.hash(password, 10);
+
+        let sqlCheck =      `SELECT *
+                            FROM userinfo
+                            WHERE user_name=?`;
+        const [row] = await pool.query(sqlCheck,[username]);
+
+        if(row.length > 0){
+            res.render('login', {"message": `${username} already has an account.`});
+        } else {
+
+            let sqlCreate =     `INSERT INTO userinfo
+                                (user_name, user_password)
+                                VALUES (?, ?)`;
+            const [rows] = await pool.query(sqlCreate, [username,passHash]);
+            res.render('login', {"message": `Account created, login to confirm.`});
+        }
+    }
 });
 
 app.post('/assignment/new', async (req, res) => {
@@ -102,8 +130,8 @@ app.post('/assignment/edit', async (req, res) => {
                 task_course = ?,
                 task_priority = ?,
                 task_status = ?
-                WHERE task_id = ?`;//add in protection so on owner user can edit task
-    let params = [task_name,task_date,task_desc,task_course,task_priority,task_status,task_Id];
+                WHERE task_id = ? AND user_id=?`;//add in protection so on owner user can edit task
+    let params = [task_name,task_date,task_desc,task_course,task_priority,task_status,task_Id,req.session.currentUser];
     const [rows] = await pool.query(sql, params);
     
     res.redirect('/');
@@ -115,8 +143,7 @@ app.post('/login', async(req, res) => {
 
     let sql =   `SELECT *
                 FROM userinfo
-                WHERE user_name=?
-                `;
+                WHERE user_name=?`;
     const [rows] = await pool.query(sql,[username]);
 
     let passHash = "";
