@@ -3,6 +3,7 @@ let quoteButton = document
 	.addEventListener('click', getQuote);
 
 let quoteBox = document.getElementById('quoteBox');
+let quoteAuthor = document.getElementById('quoteAuthor');
 
 async function getQuote() {
 	console.log('clicked');
@@ -11,5 +12,7 @@ async function getQuote() {
 	let newQuote = body.quote;
 	console.log(newQuote.quote);
 	quoteBox.innerText = '';
+	quoteAuthor.innerText = '';
 	quoteBox.innerText = newQuote.quote;
+	quoteAuthor.innerText = newQuote.author;
 }

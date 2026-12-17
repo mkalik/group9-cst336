@@ -2,7 +2,6 @@ import express from 'express';
 import mysql from 'mysql2/promise';
 import bcrypt from 'bcrypt';
 import session from 'express-session';
-import quote from 'inspirational-quotes';
 import 'dotenv/config';
 
 const app = express();
