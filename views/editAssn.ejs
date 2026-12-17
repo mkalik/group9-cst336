@@ -59,7 +59,7 @@
         <!-- Displays all assignments belonging to the user -->
         <h2>My Assignments</h2>
 
-        <% for (let task of taskInfo) { %>
+        <% for (let task of taskList) { %>
             <div>
                 <input type="checkbox" class="taskCheckbox" value="<%= task.task_id %>" <% if (task.task_status==1) { %>
                 checked <% } %>
