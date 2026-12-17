@@ -222,33 +222,7 @@ app.post('/assignment/delete', isAuthenticated, async (req, res) => {
 		res.redirect('/assignment/new');
 	}
 });
-app.post('/assignment/delete', isAuthenticated, async (req, res) => {
-	console.log('delete form submitted:', req.body);
 
-	let taskId = req.body.task_id;
-	let username = req.session.currentUser;
-	let returnPage = req.body.returnPage;
-	let editTaskId = req.body.editTaskId;
-
-	let sql = `DELETE FROM userTasks
-              WHERE task_id = ?
-              AND user_name = ?`;
-
-	let params = [taskId, username];
-	await pool.query(sql, params);
-
-	if (returnPage === '/') {
-		res.redirect('/');
-	} else if (
-		returnPage === '/assignment/edit' &&
-		editTaskId &&
-		editTaskId !== taskId
-	) {
-		res.redirect('/assignment/edit?taskId=' + editTaskId);
-	} else {
-		res.redirect('/assignment/new');
-	}
-});
 app.get('/dbTest', async (req, res) => {
 	try {
 		const [rows] = await pool.query('SELECT CURDATE()');
