@@ -1,41 +1,46 @@
 <!DOCTYPE html>
 <html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<title>Login</title>
-	</head>
-	<body>
-		<form id="login" method="POST" action="/login">
-			<h1>Login</h1>
-			<!-- <fieldset> -->
-			Username
-			<input type="text" name="userName" required /><br>
-			Password
-			<input type="password" name="userPassword" required /><br>
-			<button>Login</button>
-			<!-- </fieldset> -->
-		</form>
 
-		<form id="createAccount" method="POST" action="/createAccount" hidden>
-			<h1>Create Account</h1>
-			<!-- <fieldset> -->
-			Username
-			<input type="text" name="userName" required /><br>
-			Password
-			<input type="password" name="userPassword" required /><br>
-			Confirm Password
-			<input type="password" name="confirmPassword" required /><br>
-			<button>Create Account</button>
-			<!-- </fieldset> -->
-		</form>
+<head>
+	<meta charset="UTF-8" />
+	<title>Login</title>
+</head>
 
-		<button id="createAccountButton">Create Account</button>
-		<button id="loginButton" hidden>Login</button>
+<body>
+	<form id="login" method="POST" action="/login">
+		<h1>Login</h1>
+		<!-- <fieldset> -->
+		Username
+		<input type="text" name="userName" required /><br>
+		Password
+		<input type="password" name="userPassword" required /><br>
+		<button>Login</button>
+		<!-- </fieldset> -->
+	</form>
 
-		<% if (typeof message != "undefined"){ %>
-  		    <h3><%=message%></h3>
-    	<% } %>
+	<form id="createAccount" method="POST" action="/createAccount" hidden>
+		<h1>Create Account</h1>
+		<!-- <fieldset> -->
+		Username
+		<input type="text" name="userName" required /><br>
+		Password
+		<input type="password" name="userPassword" required /><br>
+		Confirm Password
+		<input type="password" name="confirmPassword" required /><br>
+		<button>Create Account</button>
+		<!-- </fieldset> -->
+	</form>
 
-		<script src="/js/loginScript.js"></script>
-	</body>
+	<button id="createAccountButton">Create Account</button>
+	<button id="loginButton" hidden>Login</button>
+
+	<% if (typeof message !="undefined" ){ %>
+		<h3>
+			<%=message%>
+		</h3>
+		<% } %>
+
+			<script src="/js/loginScript.js"></script>
+</body>
+
 </html>

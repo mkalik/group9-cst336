@@ -13,96 +13,96 @@
 </head>
 
 <body>
-    <div class="headerBar">
-		<h1>Study Track</h1>
-
-		<h2>Dashboard</h2>
-
-		<h2>Assignments</h2>
-
-        <form action="/logout">
-            <button>Logout</button>
-        </form>
-	</div>
-
+	<!-- header/nav bar -->
+	<%- include('partials/nav') %>
+======
 	<div id='quoteArea'>
 		<div id="quoteBox"></div>
 		<div id='quoteAuthor'></div>
 		<button id="quoteButton">An inspirational quote</button>
 	</div>
+		<h2>Dashboard</h2>
 
-	<div class="dashboard">
-		<div class="assignmentTracker">
-			<div class="pending">
-				Pending assignments
+		<h2>Assignments</h2>
+
+		<div class="dashboard">
+			<div class="assignmentTracker">
+				<div class="pending">
+					Pending assignments
+				</div>
+
+				<div class="dueSoon">
+					Due soon
+				</div>
+
+
+				<div class="completed">
+					Completed assignments
+				</div>
 			</div>
 
-			<div class="dueSoon">
-				Due soon
+			<div class="assignmentsHeader">
+				Upcoming assignments
+
+				<a id="newAssignment" href="/assignment/new">+ Add Assignments</a>
+			</div>
+			<div class="assignmentList">
+				<div class="columnNames">
+					<div>completed check mark</div>
+					<div>Assignments</div>
+					<div>Due Date</div>
+					<div>Priority</div>
+					<div>Edit</div>
+				</div>
+				<!-- this is one example row for the list. will have a function generate multiple using the database-->
+				<% for (i of taskList) { %>
+					<div class="assignmentRow">
+
+						<input type="checkbox" id="<%= i.task_id %>" name="completed" value="completed"
+							<%=i.task_status===1 ? "checked" : "" %> >
+
+						<div class="assignmentName">
+							<h4>
+								<%= i.task_name %>
+							</h4>
+							<h5>
+								<%= i.task_desc %>
+							</h5>
+						</div>
+
+						<!-- Changed date format to just display the date -->
+						<div class="assignmentDate">
+							<i class="bi bi-calendar"></i>
+							<%= i.task_date ? i.task_date.toLocaleDateString() : "No due date" %>
+						</div>
+
+						<div class="assignmentPriority">
+							<i class="bi bi-flag"></i>
+							<%= i.task_priority %>
+						</div>
+
+						<form method="GET" action="/assignment/edit" class="editButton">
+							<input type="hidden" name="taskId" value="<%= i.task_id %>">
+							<button type="submit" aria-label="Edit Assignment">
+								<i class="bi bi-pencil"></i>
+							</button>
+						</form>
+
+						<form action="/assignment/delete" method="POST" class="deleteBtn">
+							<input type="hidden" name="task_id" value="<%= i.task_id %>">
+
+							<!-- remains on current page after deleting an assignment -->
+							<input type="hidden" name="returnPage" value="/">
+							<button type="submit" aria-label="Delete Assignment">
+								<i class="bi bi-trash"></i>
+							</button>
+						</form>
+
+					</div>
+					<% } %>
 			</div>
 
-			<div class="completed">
-				Completed assignments
-			</div>
 		</div>
-
-		<div class="assignmentsHeader">
-			Upcoming assignments
-
-			<a id="newAssignment" href="/assignment/new">+ Add Assignments</a>
-		</div>
-		<div class="assignmentList">
-			<div class="columnNames">
-				<div>completed check mark</div>
-				<div>Assignments</div>
-				<div>Due Date</div>
-				<div>Priority</div>
-				<div>Edit</div>
-			</div>
-			<!-- this is one example row for the list. will have a function generate multiple using the database-->
-            <% for (i of taskList) { %>
-                <div class="assignmentRow">
-
-                    <input type="checkbox" id="<%= i.task_id %>" name="completed" value="completed" <%= i.task_status === 1 ? "checked" : "" %> >
-
-                    <div class="assignmentName">
-                        <h4><%= i.task_name %></h4>
-                        <h5><%= i.desc %></h5>
-                    </div>
-
-                    <div class="assignmentDate">
-                        Date Icon
-                        <%= i.task_date %>
-                    </div>
-
-                    <div class="assignmentPriority">
-                        Flag Icon
-                        <%= i.task_priority %>
-                    </div>
-
-                    <form method="GET" action ="/assignment/edit" class="editButton">
-						<input type="hidden" name="taskId" value="<%= i.task_id %>">
-                        <button id="editAssignment">Edit Icon</button>
-					</form>
-
-                </div>
-            <% } %>
-		</div>
-
-	</div>
-
-	<!-- temp assignment for testing edit and completion (ckbox) funcitonality -->
-	<!-- <p> -->
-	<!-- 	<input type="checkbox" class="taskCheckbox" value="1" aria-label="Mark Chapter Reading as complete"> -->
-
-	<!-- 	Chapter Reading -->
-	<!-- 	<a href="/assignment/edit?task_id=1" aria-label="Edit Chapter Reading"> -->
-	<!-- 		<i class="bi bi-pencil"></i> -->
-	<!-- 	</a> -->
-	<!-- </p> -->
-
-
-
 
 	<script src="/js/script.js"></script>
 </body>
