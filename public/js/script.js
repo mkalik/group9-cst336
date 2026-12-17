@@ -13,6 +13,6 @@ async function getQuote() {
 	console.log(newQuote.quote);
 	quoteBox.innerText = '';
 	quoteAuthor.innerText = '';
-	quoteBox.innerText = newQuote.quote;
+	quoteBox.innerText = `"${newQuote.quote}"`;
 	quoteAuthor.innerText = newQuote.author;
 }

@@ -1,46 +1,66 @@
 <!DOCTYPE html>
 <html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<title>Login</title>
+		<link rel="stylesheet" href="css/styles.css" />
+	</head>
 
-<head>
-	<meta charset="UTF-8" />
-	<title>Login</title>
-</head>
+	<body>
+		<div id="loginForm">
+			<form id="login" method="POST" action="/login">
+				<h1>Login</h1>
+				<label for="loginInput">Username</label>
+				<input
+					type="text"
+					id="loginInput"
+					name="userName"
+					required /><br />
+				<label for="passwordInput">Password </label>
+				<input
+					type="password"
+					id="passwordInput"
+					name="userPassword"
+					required /><br />
+				<button>Login</button>
+				<button id="createAccountButton">Create Account</button>
+			</form>
 
-<body>
-	<form id="login" method="POST" action="/login">
-		<h1>Login</h1>
-		<!-- <fieldset> -->
-		Username
-		<input type="text" name="userName" required /><br>
-		Password
-		<input type="password" name="userPassword" required /><br>
-		<button>Login</button>
-		<!-- </fieldset> -->
-	</form>
+			<form
+				id="createAccount"
+				method="POST"
+				action="/createAccount"
+				hidden>
+				<h1>Create Account</h1>
+				<label for="createUserInput">Username</label>
+				<input
+					type="text"
+					name="userName"
+					id="createUserInput"
+					required /><br />
+				<label for="createPasswordInput">Password </label>
+				<input
+					type="password"
+					name="createPasswordInput"
+					required /><br />
+				<br />
+				<label for="confirmPasswordInput">Confirm Password</label>
+				<br />
 
-	<form id="createAccount" method="POST" action="/createAccount" hidden>
-		<h1>Create Account</h1>
-		<!-- <fieldset> -->
-		Username
-		<input type="text" name="userName" required /><br>
-		Password
-		<input type="password" name="userPassword" required /><br>
-		Confirm Password
-		<input type="password" name="confirmPassword" required /><br>
-		<button>Create Account</button>
-		<!-- </fieldset> -->
-	</form>
+				<input
+					type="password"
+					id="confirmPasswordInput"
+					name="confirmPassword"
+					required /><br />
+				<button>Create Account</button>
+				<button id="loginButton" hidden>Login</button>
+			</form>
+		</div>
 
-	<button id="createAccountButton">Create Account</button>
-	<button id="loginButton" hidden>Login</button>
-
-	<% if (typeof message !="undefined" ){ %>
-		<h3>
-			<%=message%>
-		</h3>
+		<% if (typeof message !="undefined" ){ %>
+		<h3><%=message%></h3>
 		<% } %>
 
-			<script src="/js/loginScript.js"></script>
-</body>
-
+		<script src="/js/loginScript.js"></script>
+	</body>
 </html>
