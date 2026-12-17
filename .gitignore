@@ -4,4 +4,5 @@ credentials.txt
 test_local.mjs
 Project\ Plan.pdf
 .DS_Store
+.env
 
