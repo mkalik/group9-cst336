@@ -32,57 +32,47 @@ const pool = mysql.createPool({
 });
 
 function isAuthenticated(req, res, next) {
-    if (!req.session.currentUser) {
-        res.redirect('/login');
-    } else {
-        //allows the nav to display user info and logout button
-        res.locals.currentUser = req.session.currentUser;
-        next();
-    }
+	if (!req.session.currentUser) {
+		res.redirect('/login');
+	} else {
+		//allows the nav to display user info and logout button
+		res.locals.currentUser = req.session.currentUser;
+		next();
+	}
 }
 
 //routes
-//any time index needs to be rendered, render using this 
+//any time index needs to be rendered, render using this
 app.get('/', isAuthenticated, async (req, res) => {
-    let sql = `SELECT *
+	let sql = `SELECT *
 			    FROM userTasks
                 WHERE user_name=?
 			    ORDER BY task_date ASC
 			    LIMIT 4`;
-    const [rows] = await pool.query(sql, [req.session.currentUser]);
-    res.render('index', { "taskList": rows });
+	const [rows] = await pool.query(sql, [req.session.currentUser]);
+	res.render('index', { taskList: rows });
 });
 
 app.get('/login', (req, res) => {
-    res.render('login');
+	res.render('login');
 });
 
 app.get('/logout', isAuthenticated, (req, res) => {
-    req.session.destroy();
-    res.redirect('/login');
+	req.session.destroy();
+	res.redirect('/login');
 });
 
 //Displays the Add Assignment page with the users items
 app.get('/assignment/new', isAuthenticated, async (req, res) => {
-    let username = req.session.currentUser;
+	let username = req.session.currentUser;
 
-    let sql = `SELECT *
+	let sql = `SELECT *
               FROM userTasks
               WHERE user_name = ?
               ORDER BY task_date ASC`;
 
-    const [rows] = await pool.query(sql, [username]);
-    res.render('addAssn', { "taskList": rows });
-});
-
-//Retrieves an assignment only if it belongs to the logged in user
-app.get('/assignment/edit', isAuthenticated, async (req, res) => {
-	let taskId = req.query.taskId;
-	let sql = `SELECT *
-                FROM userTasks
-                WHERE task_id=? AND user_id=?`;
-	const [rows] = await pool.query(sql, [taskId, req.session.currentUser]);
-	res.render('editAssn', { taskInfo: rows });
+	const [rows] = await pool.query(sql, [username]);
+	res.render('addAssn', { taskList: rows });
 });
 
 app.post('/createAccount', async (req, res) => {
@@ -140,6 +130,16 @@ app.post('/assignment/new', async (req, res) => {
 	res.redirect('/');
 });
 
+//Retrieves an assignment only if it belongs to the logged in user
+app.get('/assignment/edit', isAuthenticated, async (req, res) => {
+	let taskId = req.query.taskId;
+	let sql = `SELECT *
+                FROM userTasks
+                WHERE task_id=? AND user_name=?`;
+	const [rows] = await pool.query(sql, [taskId, req.session.currentUser]);
+	res.render('editAssn', { taskInfo: rows });
+});
+
 app.post('/assignment/edit', async (req, res) => {
 	let task_Id = req.body.task_id;
 	let task_name = req.body.task_name;
@@ -155,7 +155,7 @@ app.post('/assignment/edit', async (req, res) => {
                 task_course = ?,
                 task_priority = ?,
                 task_status = ?
-                WHERE task_id = ? AND user_id=?`; //add in protection so on owner user can edit task
+                WHERE task_id = ? AND user_name=?`; //add in protection so on owner user can edit task
 	let params = [
 		task_name,
 		task_date,
@@ -187,16 +187,68 @@ app.post('/login', async (req, res) => {
 
 	let match = await bcrypt.compare(password, passHash);
 
-    if (match) {
-        req.session.currentUser = username;
-        res.redirect('/');
-    } else {
-        res.render('login', { "message": "Inccorect Username or Password!" });
-    }
+	if (match) {
+		req.session.currentUser = username;
+		res.redirect('/');
+	} else {
+		res.render('login', { message: 'Inccorect Username or Password!' });
+	}
 });
 
+app.post('/assignment/delete', isAuthenticated, async (req, res) => {
+	console.log('delete form submitted:', req.body);
 
+	let taskId = req.body.task_id;
+	let username = req.session.currentUser;
+	let returnPage = req.body.returnPage;
+	let editTaskId = req.body.editTaskId;
 
+	let sql = `DELETE FROM userTasks
+              WHERE task_id = ?
+              AND user_name = ?`;
+
+	let params = [taskId, username];
+	await pool.query(sql, params);
+
+	if (returnPage === '/') {
+		res.redirect('/');
+	} else if (
+		returnPage === '/assignment/edit' &&
+		editTaskId &&
+		editTaskId !== taskId
+	) {
+		res.redirect('/assignment/edit?taskId=' + editTaskId);
+	} else {
+		res.redirect('/assignment/new');
+	}
+});
+app.post('/assignment/delete', isAuthenticated, async (req, res) => {
+	console.log('delete form submitted:', req.body);
+
+	let taskId = req.body.task_id;
+	let username = req.session.currentUser;
+	let returnPage = req.body.returnPage;
+	let editTaskId = req.body.editTaskId;
+
+	let sql = `DELETE FROM userTasks
+              WHERE task_id = ?
+              AND user_name = ?`;
+
+	let params = [taskId, username];
+	await pool.query(sql, params);
+
+	if (returnPage === '/') {
+		res.redirect('/');
+	} else if (
+		returnPage === '/assignment/edit' &&
+		editTaskId &&
+		editTaskId !== taskId
+	) {
+		res.redirect('/assignment/edit?taskId=' + editTaskId);
+	} else {
+		res.redirect('/assignment/new');
+	}
+});
 app.get('/dbTest', async (req, res) => {
 	try {
 		const [rows] = await pool.query('SELECT CURDATE()');
