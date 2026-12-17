@@ -20,7 +20,9 @@
 		
 		<h2>Assignments</h2>
 
-		<h3 class="profile">Profile Dropdown</h3>
+        <form action="/logout">
+            <button>Logout</button>
+        </form>
 	</div>
 
 	<div>Filler text</div>
@@ -43,7 +45,7 @@
 		<div class="assignmentsHeader">
 			Upcoming assignments
 
-			<button id="newAssignment">+ Add Assignments</button>
+			<a id="newAssignment" href="/assignment/new">+ Add Assignments</a>
 		</div>
 		<div class="assignmentList">
 			<div class="columnNames">
@@ -54,61 +56,36 @@
 				<div>Edit</div>
 			</div>
 			<!-- this is one example row for the list. will have a function generate multiple using the database-->
-			<div class="assignmentRow">
+            <% for (i of taskList) { %>
+                <div class="assignmentRow">
 
-				<input type="checkbox" id="assignmentId" name="completed" value="completed">
+                    <input type="checkbox" id="<%= i.task_id %>" name="completed" value="completed" <%= i.task_status === 1 ? "checked" : "" %> >
 
-				<div class="assignmentName">
-					<h4>Assinment Name</h4>
-					<h5>Assinment Description</h5>
-				</div>
+                    <div class="assignmentName">
+                        <h4><%= i.task_name %></h4>
+                        <h5><%= i.desc %></h5>
+                    </div>
 
-				<div class="assignmentDate">
-					Date Icon
-					Due Date
-				</div>
+                    <div class="assignmentDate">
+                        Date Icon
+                        <%= i.task_date %>
+                    </div>
 
-				<div class="assignmentPriority">
-					Flag Icon
-					Priority Level
-				</div>
+                    <div class="assignmentPriority">
+                        Flag Icon
+                        <%= i.task_priority %>
+                    </div>
 
-				<div class="editButton">
-					<button id="editAssignment">Edit Icon</button>
-				</div>
+                    <form method="GET" action ="/assignment/edit" class="editButton">
+						<input type="hidden" name="taskId" value="<%= i.task_id %>">
+                        <button id="editAssignment">Edit Icon</button>
+					</form>
 
-			</div>
-			
-			<div class="assignmentRow">
-
-				<input type="checkbox" id="assignmentId" name="completed" value="completed">
-
-				<div class="assignmentName">
-					<h4>Assinment Name</h4>
-					<h5>Assinment Description</h5>
-				</div>
-
-				<div class="assignmentDate">
-					Date Icon
-					Due Date
-				</div>
-
-				<div class="assignmentPriority">
-					Flag Icon
-					Priority Level
-				</div>
-
-				<div class="editButton">
-					<button id="editAssignment">Edit Icon</button>
-				</div>
-
-			</div>
+                </div>
+            <% } %>
 		</div>
 		
 	</div>
-
-	<!-- Nav to the Add Assignment page -->
-	<a href="/assignment/new">+ Add Assignment</a>
 
 	<!-- temp assignment for testing edit and completion (ckbox) funcitonality -->
 	<p>

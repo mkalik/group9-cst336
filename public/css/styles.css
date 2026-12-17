@@ -84,8 +84,10 @@
 
 #newAssignment {
 	background-color: rgb(78, 78, 255);
-	border-radius: 5px;
 	color: white;
+	padding: 8px 16px;
+	border-radius: 5px;
+	text-decoration: none; 
 }
 
 .columnNames,

@@ -1,0 +1,2 @@
+to get same environment i used run this
+npm install express ejs mysql2 express-session bcrypt

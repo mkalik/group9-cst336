@@ -1,221 +1,176 @@
 import express from 'express';
-import postgres from 'postgres';
-import { sql, create_db, query_db } from './db_queries.mjs';
-import session from 'express-session';
+import mysql from 'mysql2/promise';
 import bcrypt from 'bcrypt';
+import session from 'express-session';
 
 const app = express();
-app.use(express.urlencoded({ extended: true }));
-const saltRounds = 10;
 
 app.set('view engine', 'ejs');
-app.set('trust proxy', 1);
 app.use(express.static('public'));
-app.use(
-	session({
-		secret: 'plannerDb',
-		resave: false,
-		saveUninitialized: false,
-	}),
-);
-var valid = false;
 
-//Pulls hash from db based on user name and compares to inputted password
-async function compareToHash(name, input) {
-	if ((name || input) === '') {
-		console.log('blank input');
-		return false;
-	}
-	const hash = await query_db.getHashedPass(name);
-	console.log('in Compare');
-	console.log(hash.user_password);
-	console.log(JSON.stringify(hash[0]));
-	if (hash.length < 1) {
-		console.log('nothing found/invalid username');
-		return false;
-	}
-	return await bcrypt.compare(input, hash.user_password);
+//for Express to get values using POST method
+app.use(express.urlencoded({extended:true}));
+
+app.set('trust proxy', 1);
+app.use(session({
+    secret: 'keyboard cat',
+	resave: false,
+	saveUninitialized: true
+}));
+
+//setting up database connection pool
+const pool = mysql.createPool({
+    host: "fugfonv8odxxolj8.cbetxkdyhwsb.us-east-1.rds.amazonaws.com",
+    user: "yqsgovfw0860996o",
+    password: "vb5mqmztoqsfqsvd",
+    database: "qagq21872litqmns",
+    connectionLimit: 10,
+    waitForConnections: true
+});
+
+function isAuthenticated(req, res, next){
+    if(!req.session.currentUser){
+        res.redirect('/login');
+    }else{
+        next();
+    }
 }
 
-//Routes
-app.get('/', async (req, res) => {
-	console.log('in / get');
-	console.log(req.session.user_name);
-	if (valid) {
-		const tasks = await query_db.getAllTasks(req.session.user_name);
-		res.render('index');
-	} else {
-		res.render('login');
-	}
-});
-
-// Displays the Add Assignment page
-app.get('/assignment/new', (req, res) => {
-	res.render('addAssn');
-});
-
-// Receives the new assignment form data
-// Needs to add session username
-app.post('/assignment/new', async (req, res) => {
-	console.log(req.body);
-	// const task = {
-	// 	task_name: req.body.task_name,
-	// 	task_date: req.body.task_date,
-	// 	task_desc: req.body.task_desc,
-	// 	task_course: req.body.task_course,
-	// 	task_priority: req.body.task_priority,
-	// 	// user_name: req.session.user_name
-	// };
-	// const taskInsert = await query_db.insertTask(task);
-	res.redirect('/assignment/new');
-});
-
-// Displays the Edit Assignment page
-app.get('/assignment/edit', (req, res) => {
-	let taskId = req.query.task_id;
-	console.log(taskId);
-	res.render('editAssn');
-});
-
-// Receives the updated assignment form data
-app.post('/assignment/edit', (req, res) => {
-	console.log(req.body);
-	res.redirect('/assignment/new');
+//routes
+//any time index needs to be rendered, render using this 
+app.get('/', isAuthenticated, async(req, res) => {
+    let sql =   `SELECT *
+			    FROM userTasks
+                WHERE user_name=?
+			    ORDER BY task_date ASC
+			    LIMIT 4`;
+    const [rows] = await pool.query(sql,[req.session.currentUser]);
+    res.render('index', {"taskList":rows});
 });
 
 app.get('/login', (req, res) => {
 	res.render('login');
 });
-//login function
-app.post('/login', async (req, res) => {
-	let body = await req.body;
-	console.log(body);
-	console.log(
-		`user: ${req.body.user_name} | pass: ${req.body.user_password}`,
-	);
-	const valid_user = await query_db.getUser(req.body.user_name);
-	console.log(valid_user);
-	console.log(valid_user.count);
-	if (valid_user.count < 1) {
-		body.user_password = await bcrypt.hash(
-			req.body.user_password,
-			saltRounds,
-		);
-		const insertUser = await query_db.insertUser(body);
-	} else {
-		valid = await compareToHash(req.body.user_name, req.body.user_password);
-		console.log(valid);
-	}
-	if (valid) {
-		res.session.user_name = req.body.username;
-	}
-	res.redirect('/');
+
+app.get('/logout', isAuthenticated, (req, res) => {
+    req.session.destroy();
+	res.redirect('/login');
 });
 
-app.get('/api/createdb', async (req, res) => {
-	// const dropcatTable = await sql`${create_db.dropCategories}`;
-	// const droptaskTable = await sql`${create_db.dropTasks}`;
-	// const dropuserTable = await sql`${create_db.dropUser}`;
-	// console.log(dropuserTable.command);
-	// console.log(dropcatTable.command);
-	// console.log(droptaskTable.command);
-
-	const userTable = await sql`${create_db.createUser}`;
-	const taskTable = await sql`${create_db.createTasks}`;
-	const catTable = await sql`${create_db.createCategories}`;
-	console.log(userTable.command);
-	console.log(taskTable.command);
-	console.log(catTable.command);
-	console.log(JSON.stringify(userTable));
-	res.send(userTable.count);
+app.get('/assignment/new', isAuthenticated, (req, res) => {
+	res.render('addAssn');
 });
 
-//User insertion
-app.get('/api/iuser', async (req, res) => {
-	const count = await query_db.getCount();
-	console.log(count.count);
-	let name = 'name' + count.count;
-	const userTest = {
-		user_password: 'password',
-		user_name: 'name0',
-	};
-	const user = {
-		user_password: req.body.password,
-		user_name: req.body.user_name,
-	};
-	user.user_password = await bcrypt.hash(user.user_password, saltRounds);
-	console.log(user.user_password);
-	const userInsert = await query_db.insertUser(user);
-	console.log(JSON.stringify(userInsert.count));
-	res.send(count);
+app.get('/assignment/edit', isAuthenticated, async (req, res) => {
+    let taskId = req.query.taskId;
+    let sql =   `SELECT *
+                FROM userTasks
+                WHERE task_id=? AND user_id=?`;
+    const [rows] = await pool.query(sql, [taskId, req.session.currentUser]);
+	res.render('editAssn', {"taskInfo":rows});
 });
 
-//Task insertion
-app.get('/api/itask', async (req, res) => {
-	//might have to get the id from a session
-	const taskTest = {
-		task_name: 'name',
-		task_date: '2000-01-01',
-		task_desc: 'this is a task',
-		user_name: 'name0',
-	};
+app.post('/createAccount', async (req, res) => {
+    let username = req.body.userName;
+    let password = req.body.userPassword;
+    let confirmPassword = req.body.confirmPassword;
 
-	//user_name = req.session.user_name
+    if(password != confirmPassword){
+        res.render('login', {"message": "Passwords did not match!"});
+    }else{
+        let passHash = await bcrypt.hash(password, 10);
 
-	const task = {
-		task_name: req.body.task_name,
-		task_date: req.body.task_date,
-		task_desc: req.body.task_desc,
-		task_course: req.body.task_course,
-		task_priority: req.bodyd.task_priority,
-		// user_name: req.body.user_name,
-	};
-	const taskInsert = await query_db.insertTask(task);
+        let sqlCheck =      `SELECT *
+                            FROM userinfo
+                            WHERE user_name=?`;
+        const [row] = await pool.query(sqlCheck,[username]);
+
+        if(row.length > 0){
+            res.render('login', {"message": `${username} already has an account.`});
+        } else {
+
+            let sqlCreate =     `INSERT INTO userinfo
+                                (user_name, user_password)
+                                VALUES (?, ?)`;
+            const [rows] = await pool.query(sqlCreate, [username,passHash]);
+            res.render('login', {"message": `Account created, login to confirm.`});
+        }
+    }
 });
 
-//Category insertion
-app.get('/api/icat', async (req, res) => {
-	const categoryTest = {
-		cat_name: 'name',
-		user_name: 'name0',
-	};
-	const category = {
-		cat_name: req.body.cat_name,
-		user_name: req.body.user_name,
-	};
-	const catInsert = await query_db.insertCategory(category);
+app.post('/assignment/new', async (req, res) => {
+	let username = req.session.currentUser;
+    let task_name = req.body.task_name;
+    let task_date = req.body.task_date;
+    let task_desc = req.body.task_desc;
+    let task_course = req.body.task_course;
+    let task_priority = req.body.task_priority;
+    let sql =   `INSERT INTO userTasks
+                (task_name, task_date, task_desc,
+                task_course, task_priority, user_name)
+                VALUES (?, ?, ?, ?, ?, ?)`;
+    let params = [task_name,task_date,task_desc,task_course,task_priority,username];
+    const [rows] = await pool.query(sql, params);
+    
+    res.redirect('/');
 });
 
-app.post('/api/dtask', async (req, res) => {
-	//insert id for test deletions
-	const deleteTest = '';
-	const deletetask = await query_db.deleteTask(req.body.task_id);
-	console.log(deletetask);
-	res.render('index');
+app.post('/assignment/edit', async (req, res) => {
+    let task_Id = req.body.task_id;
+    let task_name = req.body.task_name;
+    let task_date = req.body.task_date;
+    let task_desc = req.body.task_desc;
+    let task_course = req.body.task_course;
+    let task_priority = req.body.task_priority;
+    let task_status = [].concat(req.body.completed).pop();
+    let sql =   `UPDATE userTasks
+                SET task_name = ?,
+                task_date = ?,
+                task_desc = ?,
+                task_course = ?,
+                task_priority = ?,
+                task_status = ?
+                WHERE task_id = ? AND user_id=?`;//add in protection so on owner user can edit task
+    let params = [task_name,task_date,task_desc,task_course,task_priority,task_status,task_Id,req.session.currentUser];
+    const [rows] = await pool.query(sql, params);
+    
+    res.redirect('/');
 });
 
-//TODO: need to add user name session key in order to get the proper course deletions
+app.post('/login', async(req, res) => {
+    let username = req.body.userName;
+    let password = req.body.userPassword;
 
-app.post('/api/utask', async (req, res) => {
-	const taskTest = {
-		task_name: 'name',
-		task_date: '2000-01-01',
-		task_desc: 'this is a task',
-		//insert the username youd like to update
-		user_name: 'name0',
-	};
-	//user_name = req.session.user_name
-	const task = {
-		task_name: req.body.task_name,
-		task_date: req.body.task_date,
-		task_desc: req.body.task_desc,
-		// user_name: req.body.user_name,
-	};
-	const updateTask = await query_db.updateTask(task);
-	console.log(updateTask.command);
-	res.render('index');
+    let sql =   `SELECT *
+                FROM userinfo
+                WHERE user_name=?`;
+    const [rows] = await pool.query(sql,[username]);
+
+    let passHash = "";
+    if (rows.length > 0){
+        passHash = rows[0].user_password;
+    }
+
+    let match = await bcrypt.compare(password, passHash);
+
+    if(match){
+        req.session.currentUser = username;
+        res.redirect('/');
+    } else {
+        res.render('login', {"message": "Inccorect Username or Password!"});
+    }
 });
 
-app.listen(3000, () => {
-	console.log('server started');
-});
+app.get("/dbTest", async(req, res) => {
+   try {
+        const [rows] = await pool.query("SELECT CURDATE()");
+        res.send(rows);
+    } catch (err) {
+        console.error("Database error:", err);
+        res.status(500).send("Database error");
+    }
+});//dbTest
+
+app.listen(3000, ()=>{
+    console.log("Express server running")
+})
