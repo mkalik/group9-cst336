@@ -1,22 +1,34 @@
 <!DOCTYPE html>
 <html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<title>Login</title>
-	</head>
-	<body>
-		<form method="POST" action="/login">
-			<!-- <fieldset> -->
-			username
-			<input type="text" name="userName" required /><br>
-			password
-			<input type="text" name="userPassword" required /><br>
-			<button>Login</button>
-			<!-- </fieldset> -->
-		</form>
 
-		<% if (typeof message != "undefined"){ %>
-  		    <h3><%=message%></h3>
-    	<% } %>
-	</body>
+<head>
+	<meta charset="UTF-8" />
+	<title>Login</title>
+</head>
+
+<body>
+
+	<h1>StudyTrack</h1>
+	<h2>Your personal academic planner and assignment tracker</h2>
+
+	<form method="POST" action="/login">
+		<!-- <fieldset> -->
+		Username
+		<input type="text" name="userName" required /><br>
+		Password
+		<input type="password" name="userPassword" required /><br>
+
+		<button type="submit">Login</button>
+		<button type="submit" formaction="/register">Create Account</button>
+		<!-- </fieldset> -->
+	</form>
+
+
+	<% if (typeof message !="undefined" ){ %>
+		<h3>
+			<%=message%>
+		</h3>
+		<% } %>
+</body>
+
 </html>
