@@ -15,11 +15,11 @@
 <body>
 	<!-- header/nav bar -->
 	<%- include('partials/nav') %>
-	<div id='quoteArea'>
-		<div id="quoteBox"></div>
-		<div id='quoteAuthor'></div>
-		<button id="quoteButton">An inspirational quote</button>
-	</div>
+		<div id='quoteArea'>
+			<div id="quoteBox"></div>
+			<div id='quoteAuthor'></div>
+			<button id="quoteButton">An inspirational quote</button>
+		</div>
 		<h2>Dashboard</h2>
 
 		<h2>Assignments</h2>
@@ -57,8 +57,8 @@
 				<% for (i of taskList) { %>
 					<div class="assignmentRow">
 
-						<input type="checkbox" id="<%= i.task_id %>" name="completed" value="completed"
-							<%=i.task_status===1 ? "checked" : "" %> >
+						<input type="checkbox" id="<%= i.task_id %>" class="taskCheckbox" name="completed"
+							value="<%= i.task_id %>" <%=i.task_status===1 ? "checked" : "" %> >
 
 						<div class="assignmentName">
 							<h4>
@@ -103,7 +103,8 @@
 
 		</div>
 
-	<script src="/js/script.js"></script>
+		<script src="/js/script.js"></script>
+		<script src="/js/ckbxScript.js"></script>
 </body>
 
 </html>
