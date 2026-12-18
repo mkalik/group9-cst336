@@ -15,28 +15,37 @@
 <body>
 	<!-- header/nav bar -->
 	<%- include('partials/nav') %>
-		<div id='quoteArea'>
-			<div id="quoteBox"></div>
-			<div id='quoteAuthor'></div>
-			<button id="quoteButton">An inspirational quote</button>
-		</div>
-		<h2>Dashboard</h2>
 
-		<h2>Assignments</h2>
+		<h2>Dashboard</h2>
+		<div id="publicHoliday"></div>
+		<br>
+
+		<!-- <h2>Assignments</h2> -->
 
 		<div class="dashboard">
 			<div class="assignmentTracker">
-				<div class="pending">
-					Pending assignments
+				<div class="card pending">
+					<div class="cardTitle">Pending</div>
+					<div class="cardNumber">
+						<%= pending %>
+					</div>
+					<div class="cardSub">Assignments to complete</div>
 				</div>
 
-				<div class="dueSoon">
-					Due soon
+				<div class="card dueSoon">
+					<div class="cardTitle">Due Soon</div>
+					<div class="cardNumber">
+						<%= dueSoon %>
+					</div>
+					<div class="cardSub">Due within 5 days</div>
 				</div>
 
-
-				<div class="completed">
-					Completed assignments
+				<div class="card completed">
+					<div class="cardTitle">Completed</div>
+					<div class="cardNumber">
+						<%= complete %>
+					</div>
+					<div class="cardSub">Finished this term</div>
 				</div>
 			</div>
 
@@ -47,7 +56,7 @@
 			</div>
 			<div class="assignmentList">
 				<div class="columnNames">
-					<div>completed check mark</div>
+					<div class="bi bi-check-lg"></div>
 					<div>Assignments</div>
 					<div>Due Date</div>
 					<div>Priority</div>
@@ -103,8 +112,16 @@
 
 		</div>
 
+		<button id="quoteButton">An inspirational quote</button>
+		<div id='quoteArea' hidden=true;>
+			<div id="quoteBox"></div>
+			<br>
+			<div id='quoteAuthor'></div>
+			<br>
+		</div>
 		<script src="/js/script.js"></script>
 		<script src="/js/ckbxScript.js"></script>
+		<%- include('partials/footer') %>
 </body>
 
 </html>
