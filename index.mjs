@@ -271,7 +271,7 @@ app.get('/api/quotes', async (req, res) => {
 
 app.get('/api/publicHoliday', async (req, res) => {
 	let day = new Date();
-	let date = `${day.getFullYear()}-${day.getMonth()}-${day.getDate()}`;
+	let date = `${day.getFullYear()}-${day.getMonth() + 1}-${day.getDate()}`;
 	// let date = '2026-01-01';
 	console.log(date);
 	let getHoliday = await fetch(
