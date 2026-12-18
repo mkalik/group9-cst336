@@ -14,68 +14,71 @@
 
     <%- include('partials/nav') %>
 
-    <h1>Add Assignment</h1>
+        <h1>Add Assignment</h1>
 
-    <!-- Form for adding a new assignment -->
-    <form action="/assignment/new" method="POST">
+        <!-- Form for adding a new assignment -->
+        <form action="/assignment/new" method="POST">
 
-        <label>Assignment Name:</label>
-        <input type="text" name="task_name" required>
-        <br><br>
+            <label>Assignment Name:</label>
+            <input type="text" name="task_name" required>
+            <br><br>
 
-        <label>Due Date:</label>
-        <input type="date" name="task_date">
-        <br><br>
+            <label>Due Date:</label>
+            <input type="date" name="task_date">
+            <br><br>
 
-        <label>Description:</label>
-        <textarea name="task_desc"></textarea>
-        <br><br>
+            <label>Description:</label>
+            <textarea name="task_desc"></textarea>
+            <br><br>
 
-        <label>Course:</label>
-        <input type="text" name="task_course">
-        <br><br>
+            <label>Course:</label>
+            <input type="text" name="task_course">
+            <br><br>
 
-        <label>Priority:</label>
-        <label><input type="radio" name="task_priority" value="low">Low</label>
-        <label><input type="radio" name="task_priority" value="medium">Medium</label>
-        <label><input type="radio" name="task_priority" value="high">High</label>
-        <br><br>
+            <label>Priority:</label>
+            <label><input type="radio" name="task_priority" value="low">Low</label>
+            <label><input type="radio" name="task_priority" value="medium">Medium</label>
+            <label><input type="radio" name="task_priority" value="high">High</label>
+            <br><br>
 
-        <button type="submit">Save Assignment</button>
-        <button type="reset">Clear</button>
-    </form>
+            <button type="submit">Save Assignment</button>
+            <button type="reset">Clear</button>
+        </form>
 
-    <!-- Displays assignments -->
-    <h2>My Assignments</h2>
+        <!-- Displays assignments -->
+        <h2>My Assignments</h2>
 
-    <% for (let task of taskList) { %>
-        <div>
-            <input type="checkbox" class="taskCheckbox" value="<%= task.task_id %>" <% if (task.task_status==1) { %>
-            checked <% } %>
+        <% for (let task of taskList) { %>
+            <div>
+                <input type="checkbox" class="taskCheckbox" value="<%= task.task_id %>" <% if (task.task_status==1) { %>
+                checked <% } %>
 
-            <span><%= task.task_name %></span>
+                    <span>
+                        <%= task.task_name %>
+                    </span>
 
-            <a href="/assignment/edit?taskId=<%= task.task_id %>" aria-label="Edit Assignment">
-                <i class="bi bi-pencil"></i>
-            </a>
+                    <a href="/assignment/edit?taskId=<%= task.task_id %>" aria-label="Edit Assignment">
+                        <i class="bi bi-pencil"></i>
+                    </a>
 
-            <form action="/assignment/delete" method="POST" class="deleteBtn">
-                <input type="hidden" name="task_id" value="<%= task.task_id %>">
+                    <form action="/assignment/delete" method="POST" class="deleteBtn">
+                        <input type="hidden" name="task_id" value="<%= task.task_id %>">
 
-                <!--once user deletes an assingment, user will remain on the current page-->
-                <input type="hidden" name="returnPage" value="/assignment/new">
+                        <!--once user deletes an assingment, user will remain on the current page-->
+                        <input type="hidden" name="returnPage" value="/assignment/new">
 
-                <button type="submit" aria-label="Delete Assignment">
-                    <i class="bi bi-trash"></i>
-                </button>
-            </form>
-        </div>
-    <% } %>
+                        <button type="submit" aria-label="Delete Assignment">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+            </div>
+            <% } %>
 
 
-            <script src="/js/scripts.js"></script>
+                <script src="/js/ckbxScript.js"></script>
 
-<%- include('partials/footer') %>
+
+                <%- include('partials/footer') %>
 </body>
 
 </html>

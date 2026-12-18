@@ -15,6 +15,7 @@
 <body>
 	<!-- header/nav bar -->
 	<%- include('partials/nav') %>
+
 		<h2>Dashboard</h2>
 		<div id="publicHoliday"></div>
 		<br>
@@ -25,19 +26,25 @@
 			<div class="assignmentTracker">
 				<div class="card pending">
 					<div class="cardTitle">Pending</div>
-					<div class="cardNumber"><%= pending %></div>
+					<div class="cardNumber">
+						<%= pending %>
+					</div>
 					<div class="cardSub">Assignments to complete</div>
 				</div>
 
 				<div class="card dueSoon">
 					<div class="cardTitle">Due Soon</div>
-					<div class="cardNumber"><%= dueSoon %></div>
+					<div class="cardNumber">
+						<%= dueSoon %>
+					</div>
 					<div class="cardSub">Due within 5 days</div>
 				</div>
 
 				<div class="card completed">
 					<div class="cardTitle">Completed</div>
-					<div class="cardNumber"><%= complete %></div>
+					<div class="cardNumber">
+						<%= complete %>
+					</div>
 					<div class="cardSub">Finished this term</div>
 				</div>
 			</div>
@@ -59,8 +66,8 @@
 				<% for (i of taskList) { %>
 					<div class="assignmentRow">
 
-						<input type="checkbox" id="<%= i.task_id %>" name="completed" value="completed"
-							<%=i.task_status===1 ? "checked" : "" %> >
+						<input type="checkbox" id="<%= i.task_id %>" class="taskCheckbox" name="completed"
+							value="<%= i.task_id %>" <%=i.task_status===1 ? "checked" : "" %> >
 
 						<div class="assignmentName">
 							<h4>
@@ -106,14 +113,15 @@
 		</div>
 
 		<button id="quoteButton">An inspirational quote</button>
-	<div id='quoteArea' hidden=true;>
-		<div id="quoteBox"></div>
-		<br>
-		<div id='quoteAuthor' ></div>
-		<br>
-	</div>
-	<script src="/js/script.js"></script>
-<%- include('partials/footer') %>
+		<div id='quoteArea' hidden=true;>
+			<div id="quoteBox"></div>
+			<br>
+			<div id='quoteAuthor'></div>
+			<br>
+		</div>
+		<script src="/js/script.js"></script>
+		<script src="/js/ckbxScript.js"></script>
+		<%- include('partials/footer') %>
 </body>
 
 </html>

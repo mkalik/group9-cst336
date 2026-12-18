@@ -262,6 +262,30 @@ app.post('/assignment/delete', isAuthenticated, async (req, res) => {
 	}
 });
 
+
+//updates the completed assignment checkbox status
+app.post('/api/assignment/status', isAuthenticated, async (req, res) => {
+    let taskId = Number(req.body.task_id);
+    let taskStatus = req.body.task_status;
+    let username = req.session.currentUser;
+
+    //checks the assignment id and completion status
+    if (taskStatus !== "0" && taskStatus !== "1") {
+        //should return bad request if the assignment id is invalid or the completion status is not 1 or 0
+        return res.status(400).json({ success: false });
+    }
+    let sql = `UPDATE userTasks
+              SET task_status = ?
+              WHERE task_id = ?
+              AND user_name = ?`;
+
+    let params = [taskStatus, taskId, username];
+    const [result] = await pool.query(sql, params);
+    res.json({ success: result.affectedRows > 0 });
+});
+
+
+
 app.get('/dbTest', async (req, res) => {
 	try {
 		const [rows] = await pool.query('SELECT CURDATE()');
