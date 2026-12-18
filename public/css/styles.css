@@ -155,8 +155,33 @@
 	width: 40%;
 	margin: 1rem auto;
 	background-color: rgb(173, 206, 219);
+	padding: 8px 16px;
 	border-radius: 5px;
-	padding: 25px;
+}
 
+#quoteButton {
+	background-color: rgb(78, 78, 255);
+	color: white;
+	padding: 8px 16px;
+	border-radius: 5px;
+	text-decoration: none;
+	margin: 1rem auto;
+}
 
+footer {
+    margin: 1rem;
+    display:flex;
+    justify-content: center;
+    font-size: 0.5rem;
+    align-items: center;
+    color: #00756D;
+}
+
+footer p {
+    padding: 1rem;
+}
+
+footer img {
+    width: 50px;
+    height: 50px;
 }

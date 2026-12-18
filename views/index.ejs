@@ -15,14 +15,9 @@
 <body>
 	<!-- header/nav bar -->
 	<%- include('partials/nav') %>
-	<div id='quoteArea'>
-		<div id="quoteBox"></div>
-		<br>
-		<div id='quoteAuthor' ></div>
-		<br>
-		<button id="quoteButton">An inspirational quote</button>
-	</div>
 		<h2>Dashboard</h2>
+		<div id="publicHoliday"></div>
+		<br>
 
 		<!-- <h2>Assignments</h2> -->
 
@@ -105,7 +100,15 @@
 
 		</div>
 
+		<button id="quoteButton">An inspirational quote</button>
+	<div id='quoteArea' hidden=true;>
+		<div id="quoteBox"></div>
+		<br>
+		<div id='quoteAuthor' ></div>
+		<br>
+	</div>
 	<script src="/js/script.js"></script>
+<%- include('partials/footer') %>
 </body>
 
 </html>

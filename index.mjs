@@ -259,7 +259,7 @@ app.get('/api/quotes', async (req, res) => {
 		'https://api.api-ninjas.com/v2/randomquotes?categories=success,wisdom',
 		{
 			headers: {
-				'X-Api-Key': process.env.API_QUOTE_KEY,
+				'X-Api-Key': process.env.API_KEY,
 			},
 		},
 	);
@@ -267,6 +267,25 @@ app.get('/api/quotes', async (req, res) => {
 	let quote = await getQuote.json();
 	console.log(quote);
 	res.json({ quote: quote[0] });
+});
+
+app.get('/api/publicHoliday', async (req, res) => {
+	let day = new Date();
+	let date = `${day.getFullYear()}-${day.getMonth()}-${day.getDate()}`;
+	// let date = '2026-01-01';
+	console.log(date);
+	let getHoliday = await fetch(
+		`https://api.api-ninjas.com/v1/ispublicholiday?country=US&date=${date}`,
+		{
+			headers: {
+				'X-Api-Key': process.env.API_KEY,
+			},
+		},
+	);
+
+	let Holiday = await getHoliday.json();
+	console.log(Holiday);
+	res.json({ Holiday });
 });
 
 app.listen(3000, () => {
