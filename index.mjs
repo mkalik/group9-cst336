@@ -49,8 +49,26 @@ app.get('/', isAuthenticated, async (req, res) => {
                 WHERE user_name=?
 			    ORDER BY task_date ASC
 			    LIMIT 4`;
-	const [rows] = await pool.query(sql, [req.session.currentUser]);
-	res.render('index', { taskList: rows });
+    const [rows] = await pool.query(sql, [req.session.currentUser]);
+
+    let sqlPending =    `SELECT COUNT(*) AS pending
+                        FROM userTasks
+                        WHERE user_name = ? AND task_status = 0`;
+    const [rowsPending] = await pool.query(sqlPending, [req.session.currentUser]);
+
+    let sqlComplete =   `SELECT COUNT(*) AS complete
+                        FROM userTasks
+                        WHERE user_name = ? AND task_status = 1`;
+    const [rowsComplete] = await pool.query(sqlComplete, [req.session.currentUser]);
+
+    let sqlDue =    `SELECT COUNT(*) AS dueSoon
+                    FROM userTasks
+                    WHERE user_name = ?
+                    AND task_status = 0
+                    AND task_date <= DATE_ADD(CURDATE(), INTERVAL 5 DAY)`;
+  const [rowsDue] = await pool.query(sqlDue, [req.session.currentUser]);
+    res.render('index', { taskList: rows , pending:rowsPending[0].pending, complete:rowsComplete[0].complete, dueSoon:rowsDue[0].dueSoon });
+
 });
 
 app.get('/login', (req, res) => {

@@ -45,7 +45,7 @@
 	margin: 25px;
 	flex: 1;
 	border-radius: 5px;
-	height: 150px;
+	height: 100px;
 	text-align: center;
 }
 
@@ -59,6 +59,29 @@
 
 .completed {
 	background-color: lightgreen;
+}
+
+.card {
+	flex: 1;
+	padding: 16px 20px;
+	border-radius: 10px;
+	text-align: left;
+}
+
+.cardTitle {
+	font-weight: bold;
+	font-size: 1.1rem;
+}
+
+.cardNumber {
+	font-size: 2.4rem;
+	font-weight: bold;
+	line-height: 1;
+	margin: 4px 0;
+}
+
+.cardSub {
+	font-size: 0.85rem;
 }
 
 .assignmentsHeader {
